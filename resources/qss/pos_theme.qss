@@ -1,0 +1,74 @@
+/* resources/qss/pos_theme.qss */
+
+/* === POS SPECIFIC STYLES === */
+
+/* Left Panel - Products */
+QWidget#leftPanel {
+    background-color: #1a1a2e;
+    border-right: 1px solid #2d2d44;
+}
+
+/* Right Panel - Cart */
+QWidget#rightPanel {
+    background-color: #1a1a2e;
+}
+
+/* Product Cards */
+QPushButton[productCard="true"] {
+    background-color: #0f0f1a;
+    border: 1px solid #2d2d44;
+    border-radius: 10px;
+}
+
+QPushButton[productCard="true"]:hover {
+    border-color: #00b894;
+    background-color: #16213e;
+}
+
+/* Cart Table */
+QTableWidget#cartTable {
+    background-color: #0f0f1a;
+    border-radius: 10px;
+}
+
+QTableWidget#cartTable::item {
+    padding: 10px;
+    border-bottom: 1px solid #2d2d44;
+}
+
+/* Category Buttons */
+QPushButton[category="true"] {
+    border-radius: 20px;
+    padding: 6px 18px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Search Frame */
+QFrame#searchFrame {
+    background-color: #0f0f1a;
+    border-radius: 10px;
+    border: 1px solid #2d2d44;
+}
+
+/* Total Frame */
+QFrame#totalFrame {
+    background-color: #0f0f1a;
+    border-radius: 10px;
+    border: 1px solid #444;
+}
+
+/* Payment Dialog */
+QDialog#paymentDialog {
+    background-color: #1a1a2e;
+}
+
+QFrame#paymentTotalFrame {
+    background-color: #0f0f1a;
+    border-radius: 10px;
+}
+
+QFrame#paymentChangeFrame {
+    background-color: #0f0f1a;
+    border-radius: 10px;
+}
