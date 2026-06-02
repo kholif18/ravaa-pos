@@ -10,7 +10,7 @@ from apps.desktop.controllers.sales_controller import SalesController
 
 
 class ModernPOSTab(QWidget):
-    """Modern POS Tab - Dark Theme"""
+    """Professional POS Interface - iPOS/CID Inspired"""
     
     def __init__(self, current_user, main_window):
         super().__init__()
@@ -21,274 +21,270 @@ class ModernPOSTab(QWidget):
         self.cart_items = []
         self.current_category = "all"
         self.setup_ui()
+        self.setup_shortcuts()
         self.load_products()
+        
+    def setup_shortcuts(self):
+        # F10 for Checkout
+        pay_shortcut = QShortcut(QKeySequence("F10"), self)
+        pay_shortcut.activated.connect(self.checkout)
+        
+        # F2 for Search focus
+        search_shortcut = QShortcut(QKeySequence("F2"), self)
+        search_shortcut.activated.connect(lambda: self.search_input.setFocus())
+        
+        # F5 for Refresh
+        refresh_shortcut = QShortcut(QKeySequence("F5"), self)
+        refresh_shortcut.activated.connect(self.load_products)
         
     def setup_ui(self):
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
         
-        # LEFT PANEL - Products (65%)
+        # LEFT PANEL - Products & Navigation (70%)
         left_panel = self.create_left_panel()
-        main_layout.addWidget(left_panel, stretch=65)
+        main_layout.addWidget(left_panel, stretch=70)
         
-        # RIGHT PANEL - Cart (35%)
+        # RIGHT PANEL - Cart, Totals & Actions (30%)
         right_panel = self.create_right_panel()
-        main_layout.addWidget(right_panel, stretch=35)
+        main_layout.addWidget(right_panel, stretch=30)
         
     def create_left_panel(self):
         panel = QWidget()
         panel.setObjectName("leftPanel")
-        panel.setStyleSheet("""
-            QWidget#leftPanel {
-                background-color: #1a1a2e;
-                border-right: 1px solid #2d2d44;
-            }
-        """)
-        
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(15)
         
-        # Header
-        header = QLabel("🛍️ PRODUCTS")
-        header.setProperty("heading", "true")
-        layout.addWidget(header)
+        # Top Bar: Search & Customer
+        top_bar = QHBoxLayout()
         
-        # Search Bar
+        # Search Frame
         search_frame = QFrame()
-        search_frame.setStyleSheet("""
-            QFrame {
-                background-color: #0f0f1a;
-                border-radius: 10px;
-                border: 1px solid #2d2d44;
-            }
-        """)
+        search_frame.setObjectName("searchFrame")
+        search_frame.setFixedHeight(50)
         search_layout = QHBoxLayout(search_frame)
-        search_layout.setContentsMargins(15, 8, 15, 8)
+        search_layout.setContentsMargins(15, 0, 15, 0)
         
         search_icon = QLabel("🔍")
-        search_icon.setStyleSheet("font-size: 14px;")
         search_layout.addWidget(search_icon)
         
         self.search_input = QLineEdit()
-        self.search_input.setPlaceholderText("Search by name, barcode, or SKU...")
-        self.search_input.setStyleSheet("border: none; background: transparent;")
+        self.search_input.setObjectName("searchInput")
+        self.search_input.setPlaceholderText("Search products (F2)...")
         self.search_input.textChanged.connect(self.on_search)
         search_layout.addWidget(self.search_input)
         
-        clear_btn = QPushButton("✕")
-        clear_btn.setFixedSize(28, 28)
-        clear_btn.setStyleSheet("""
-            QPushButton {
-                background-color: #2d2d44;
-                border-radius: 14px;
-                font-size: 12px;
-            }
-            QPushButton:hover {
-                background-color: #e74c3c;
-            }
-        """)
-        clear_btn.clicked.connect(self.clear_search)
-        search_layout.addWidget(clear_btn)
+        top_bar.addWidget(search_frame, stretch=2)
         
-        layout.addWidget(search_frame)
+        # Customer Selection (Simplified)
+        cust_frame = QFrame()
+        cust_frame.setObjectName("customerFrame")
+        cust_frame.setFixedHeight(50)
+        cust_layout = QHBoxLayout(cust_frame)
+        cust_layout.setContentsMargins(15, 0, 15, 0)
         
-        # Category Bar
-        self.category_layout = QHBoxLayout()
-        self.category_layout.setSpacing(10)
-        self.category_layout.setContentsMargins(0, 0, 0, 0)
+        cust_icon = QLabel("👤")
+        cust_layout.addWidget(cust_icon)
         
-        # Add All Products button
-        all_btn = self.create_category_btn("All", "all", "#6c5ce7")
-        self.category_layout.addWidget(all_btn)
+        self.cust_label = QLabel("Walk-in Customer")
+        self.cust_label.setStyleSheet("font-weight: bold;")
+        cust_layout.addWidget(self.cust_label)
         
-        # Category buttons container
-        category_widget = QWidget()
-        category_widget.setLayout(self.category_layout)
+        cust_layout.addStretch()
+        cust_btn = QPushButton("Ubah")
+        cust_btn.setFixedSize(70, 30)
+        cust_btn.setStyleSheet("font-size: 11px; background-color: #f1f3f5; color: #495057; border: 1px solid #dee2e6;")
+        cust_layout.addWidget(cust_btn)
         
-        category_scroll = QScrollArea()
-        category_scroll.setWidgetResizable(True)
-        category_scroll.setFixedHeight(50)
-        category_scroll.setStyleSheet("border: none; background: transparent;")
-        category_scroll.setWidget(category_widget)
-        layout.addWidget(category_scroll)
+        top_bar.addWidget(cust_frame, stretch=1)
+        layout.addLayout(top_bar)
+        
+        # Categories
+        cat_scroll = QScrollArea()
+        cat_scroll.setFixedHeight(60)
+        cat_scroll.setWidgetResizable(True)
+        cat_scroll.setStyleSheet("background: transparent;")
+        
+        self.cat_widget = QWidget()
+        self.cat_layout = QHBoxLayout(self.cat_widget)
+        self.cat_layout.setContentsMargins(0, 0, 0, 0)
+        self.cat_layout.setSpacing(10)
+        
+        # Add 'All' category
+        self.add_category_btn("All Products", "all")
+        # Add some mock categories for visual representation
+        for c in ["Food", "Beverage", "Snacks", "Electronics", "Household"]:
+            self.add_category_btn(c, c.lower())
+            
+        cat_scroll.setWidget(self.cat_widget)
+        layout.addWidget(cat_scroll)
         
         # Products Grid
         self.grid_scroll = QScrollArea()
         self.grid_scroll.setWidgetResizable(True)
-        self.grid_scroll.setStyleSheet("border: none; background: transparent;")
+        self.grid_scroll.setStyleSheet("background: transparent;")
         
         self.grid_widget = QWidget()
         self.grid_layout = QGridLayout(self.grid_widget)
         self.grid_layout.setSpacing(15)
-        self.grid_layout.setContentsMargins(0, 0, 0, 0)
+        self.grid_layout.setContentsMargins(0, 10, 0, 10)
         
         self.grid_scroll.setWidget(self.grid_widget)
         layout.addWidget(self.grid_scroll)
         
         return panel
         
-    def create_category_btn(self, text, cat_id, color):
-        btn = QPushButton(text)
-        btn.setProperty("category", cat_id)
-        btn.setStyleSheet(f"""
-            QPushButton {{
-                background-color: {color};
-                color: white;
-                border: none;
-                border-radius: 20px;
-                padding: 6px 18px;
-                font-size: 12px;
-                font-weight: bold;
-            }}
-            QPushButton:hover {{
-                opacity: 0.85;
-            }}
-        """)
+    def add_category_btn(self, name, cat_id):
+        btn = QPushButton(name)
+        btn.setProperty("categoryBtn", "true")
+        if cat_id == self.current_category:
+            btn.setProperty("active", "true")
         btn.clicked.connect(lambda: self.filter_by_category(cat_id))
-        return btn
+        self.cat_layout.addWidget(btn)
         
     def create_right_panel(self):
         panel = QWidget()
         panel.setObjectName("rightPanel")
-        panel.setStyleSheet("""
-            QWidget#rightPanel {
-                background-color: #1a1a2e;
-            }
-        """)
-        
         layout = QVBoxLayout(panel)
-        layout.setContentsMargins(20, 20, 20, 20)
-        layout.setSpacing(15)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
         
-        # Cart Header
-        header = QLabel("🛒 CURRENT ORDER")
-        header.setProperty("title", "true")
+        # 1. Cart Header
+        header = QFrame()
+        header.setFixedHeight(60)
+        header.setStyleSheet("background-color: #f8f9fa; border-bottom: 1px solid #dee2e6;")
+        h_layout = QHBoxLayout(header)
+        title = QLabel("🛒 KERANJANG BELANJA")
+        title.setStyleSheet("font-weight: bold; font-size: 13px; color: #495057;")
+        h_layout.addWidget(title)
+        h_layout.addStretch()
+        h_layout.addWidget(QLabel("Invoice: #000123"))
         layout.addWidget(header)
         
-        # Cart Table
+        # 2. Cart Table (Receipt Style)
         self.cart_table = QTableWidget()
+        self.cart_table.setObjectName("cartTable")
         self.cart_table.setColumnCount(4)
         self.cart_table.setHorizontalHeaderLabels(["Item", "Qty", "Price", "Total"])
         self.cart_table.horizontalHeader().setStretchLastSection(True)
         self.cart_table.verticalHeader().setVisible(False)
         self.cart_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.cart_table.setShowGrid(False)
-        self.cart_table.setStyleSheet("""
-            QTableWidget {
-                background-color: #0f0f1a;
-                border-radius: 10px;
-            }
-            QTableWidget::item {
-                padding: 8px;
-                border-bottom: 1px solid #2d2d44;
-            }
-        """)
-        layout.addWidget(self.cart_table)
+        self.cart_table.horizontalHeader().setStyleSheet("background-color: #0f0f1a; font-weight: bold;")
+        layout.addWidget(self.cart_table, stretch=1)
         
-        # Total Section
-        total_frame = QFrame()
-        total_frame.setStyleSheet("""
-            QFrame {
-                background-color: #0f0f1a;
-                border-radius: 10px;
-                padding: 15px;
-            }
-        """)
-        total_layout = QHBoxLayout(total_frame)
+        # 3. Totals Area
+        totals_frame = QFrame()
+        totals_frame.setObjectName("totalsFrame")
+        t_layout = QVBoxLayout(totals_frame)
+        t_layout.setSpacing(10)
         
-        total_label = QLabel("TOTAL")
-        total_label.setStyleSheet("font-size: 16px; font-weight: bold;")
-        total_layout.addWidget(total_label)
+        # Subtotal
+        sub_layout = QHBoxLayout()
+        sub_layout.addWidget(QLabel("Subtotal"))
+        sub_layout.addStretch()
+        self.subtotal_label = QLabel("Rp 0")
+        sub_layout.addWidget(self.subtotal_label)
+        t_layout.addLayout(sub_layout)
         
+        # Discount (Placeholder)
+        disc_layout = QHBoxLayout()
+        disc_layout.addWidget(QLabel("Discount (0%)"))
+        disc_layout.addStretch()
+        disc_layout.addWidget(QLabel("Rp 0"))
+        t_layout.addLayout(disc_layout)
+        
+        # Total
+        total_layout = QHBoxLayout()
+        total_lbl = QLabel("TOTAL DUE")
+        total_lbl.setObjectName("totalLabel")
+        total_layout.addWidget(total_lbl)
         total_layout.addStretch()
-        
         self.total_amount = QLabel("Rp 0")
-        self.total_amount.setStyleSheet("""
-            font-size: 28px;
-            font-weight: bold;
-            color: #00b894;
-        """)
+        self.total_amount.setObjectName("totalAmount")
         total_layout.addWidget(self.total_amount)
+        t_layout.addLayout(total_layout)
         
-        layout.addWidget(total_frame)
+        layout.addWidget(totals_frame)
         
-        # Action Buttons
-        btn_layout = QHBoxLayout()
-        btn_layout.setSpacing(10)
+        # 4. Action Grid
+        action_widget = QWidget()
+        action_widget.setObjectName("actionGrid")
+        a_layout = QGridLayout(action_widget)
+        a_layout.setSpacing(10)
         
-        self.checkout_btn = QPushButton("💳 PAY NOW")
-        self.checkout_btn.setProperty("primary", "true")
-        self.checkout_btn.setMinimumHeight(55)
-        self.checkout_btn.clicked.connect(self.checkout)
+        # Pay Button (Large)
+        self.pay_btn = QPushButton("💳 PAY (F10)")
+        self.pay_btn.setProperty("actionBtn", "true")
+        self.pay_btn.setProperty("color", "teal")
+        self.pay_btn.setFixedHeight(80)
+        self.pay_btn.clicked.connect(self.checkout)
+        a_layout.addWidget(self.pay_btn, 0, 0, 1, 2)
         
-        clear_btn = QPushButton("🗑️ CLEAR")
-        clear_btn.setProperty("danger", "true")
-        clear_btn.setMinimumHeight(55)
+        # Hold
+        hold_btn = QPushButton("⏸ HOLD")
+        hold_btn.setProperty("actionBtn", "true")
+        hold_btn.setProperty("color", "orange")
+        a_layout.addWidget(hold_btn, 1, 0)
+        
+        # Customer
+        cust_btn = QPushButton("👥 CUST")
+        cust_btn.setProperty("actionBtn", "true")
+        cust_btn.setProperty("color", "purple")
+        a_layout.addWidget(cust_btn, 1, 1)
+        
+        # Clear
+        clear_btn = QPushButton("🗑 CLEAR")
+        clear_btn.setProperty("actionBtn", "true")
+        clear_btn.setProperty("color", "red")
         clear_btn.clicked.connect(self.clear_cart)
+        a_layout.addWidget(clear_btn, 2, 0)
         
-        btn_layout.addWidget(self.checkout_btn, stretch=2)
-        btn_layout.addWidget(clear_btn, stretch=1)
-        layout.addLayout(btn_layout)
+        # More
+        more_btn = QPushButton("⚙ MORE")
+        more_btn.setProperty("actionBtn", "true")
+        more_btn.setProperty("color", "purple")
+        a_layout.addWidget(more_btn, 2, 1)
         
-        # Info
-        info = QLabel("💡 Click product to add | Use +/- to adjust")
-        info.setStyleSheet("color: #6c757d; font-size: 11px; margin-top: 10px;")
-        info.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(info)
-        
-        layout.addStretch()
+        layout.addWidget(action_widget)
         
         return panel
         
     def create_product_card(self, product):
         card = QPushButton()
-        card.setFixedSize(170, 150)
-        card.setProperty("productCard", True)
+        card.setProperty("productCard", "true")
+        card.setFixedSize(160, 140)
         card.setCursor(Qt.CursorShape.PointingHandCursor)
-        card.setStyleSheet("""
-            QPushButton {
-                background-color: #0f0f1a;
-                border: 1px solid #2d2d44;
-                border-radius: 10px;
-            }
-            QPushButton:hover {
-                border-color: #00b894;
-                background-color: #16213e;
-            }
-        """)
         
         layout = QVBoxLayout(card)
-        layout.setContentsMargins(12, 12, 12, 12)
-        layout.setSpacing(6)
+        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setSpacing(5)
         
+        # Icon/Image placeholder
         icon = QLabel("📦")
         icon.setStyleSheet("font-size: 32px;")
         icon.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(icon)
         
-        name = QLabel(product['name'][:20])
-        name.setStyleSheet("font-weight: bold; font-size: 12px;")
+        # Name
+        name = QLabel(product['name'][:30])
+        name.setObjectName("prodName")
         name.setWordWrap(True)
         name.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(name)
         
+        # Price
         price = QLabel(f"Rp {product['sell_price']:,.0f}")
-        price.setStyleSheet("color: #00b894; font-weight: bold; font-size: 14px;")
+        price.setObjectName("prodPrice")
         price.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(price)
         
+        # Stock
         stock = product.get('stock', 0)
-        if stock <= 0:
-            stock_label = QLabel("OUT OF STOCK")
-            stock_label.setStyleSheet("color: #e74c3c; font-size: 10px;")
-        elif stock <= 5:
-            stock_label = QLabel(f"⚠️ Low: {int(stock)}")
-            stock_label.setStyleSheet("color: #f39c12; font-size: 10px;")
-        else:
-            stock_label = QLabel(f"Stock: {int(stock)}")
-            stock_label.setStyleSheet("color: #6c757d; font-size: 10px;")
+        stock_label = QLabel(f"Stock: {int(stock)}")
+        stock_label.setStyleSheet("font-size: 10px; color: #a0a0a0;")
         stock_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(stock_label)
         
@@ -311,7 +307,7 @@ class ModernPOSTab(QWidget):
                 item.widget().deleteLater()
         
         row, col = 0, 0
-        max_cols = 4
+        max_cols = 5
         
         for product in products:
             card = self.create_product_card(product)
@@ -337,7 +333,6 @@ class ModernPOSTab(QWidget):
         self.update_cart()
         
     def update_cart(self):
-        self.cart_table.setObjectName("cartTable") 
         self.cart_table.setRowCount(len(self.cart_items))
         total = 0
         
@@ -349,25 +344,25 @@ class ModernPOSTab(QWidget):
             name_item = QTableWidgetItem(item["name"])
             name_item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
             
-            # Qty with buttons
+            # Qty (Better display)
             qty_widget = QWidget()
             qty_layout = QHBoxLayout(qty_widget)
-            qty_layout.setContentsMargins(0, 0, 0, 0)
-            qty_layout.setSpacing(5)
+            qty_layout.setContentsMargins(5, 0, 5, 0)
+            qty_layout.setSpacing(4)
             
             minus = QPushButton("-")
-            minus.setFixedSize(26, 26)
-            minus.setStyleSheet("background-color: #e74c3c; border-radius: 13px;")
+            minus.setFixedSize(22, 22)
+            minus.setStyleSheet("background-color: #f1f3f5; border: 1px solid #dee2e6; border-radius: 11px; color: #2d3436;")
             minus.clicked.connect(lambda _, r=row: self.decrease_qty(r))
             
             qty = QLabel(str(item["quantity"]))
             qty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            qty.setFixedWidth(35)
-            qty.setStyleSheet("font-weight: bold;")
+            qty.setFixedWidth(25)
+            qty.setStyleSheet("font-weight: bold; color: #2d3436;")
             
             plus = QPushButton("+")
-            plus.setFixedSize(26, 26)
-            plus.setStyleSheet("background-color: #00b894; border-radius: 13px;")
+            plus.setFixedSize(22, 22)
+            plus.setStyleSheet("background-color: #00b894; border: none; border-radius: 11px; color: white;")
             plus.clicked.connect(lambda _, r=row: self.increase_qty(r))
             
             qty_layout.addWidget(minus)
@@ -375,21 +370,29 @@ class ModernPOSTab(QWidget):
             qty_layout.addWidget(plus)
             
             # Price
-            price_item = QTableWidgetItem(f"Rp {item['sell_price']:,.0f}")
+            price_item = QTableWidgetItem(f"{item['sell_price']:,.0f}")
             price_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             
             # Subtotal
-            subtotal_item = QTableWidgetItem(f"Rp {subtotal:,.0f}")
+            subtotal_item = QTableWidgetItem(f"{subtotal:,.0f}")
             subtotal_item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            subtotal_item.setForeground(QColor("#00b894"))
+            font = QFont()
+            font.setBold(True)
+            subtotal_item.setFont(font)
             
             self.cart_table.setItem(row, 0, name_item)
             self.cart_table.setCellWidget(row, 1, qty_widget)
             self.cart_table.setItem(row, 2, price_item)
             self.cart_table.setItem(row, 3, subtotal_item)
             
+        self.subtotal_label.setText(f"Rp {total:,.0f}")
         self.total_amount.setText(f"Rp {total:,.0f}")
-        self.cart_table.resizeColumnToContents(0)
-        self.cart_table.setColumnWidth(1, 100)
+        
+        # Adjust column widths
+        self.cart_table.setColumnWidth(0, 120)
+        self.cart_table.setColumnWidth(1, 80)
+        self.cart_table.setColumnWidth(2, 70)
         
     def increase_qty(self, row):
         self.cart_items[row]["quantity"] += 1
@@ -404,7 +407,7 @@ class ModernPOSTab(QWidget):
         
     def clear_cart(self):
         if self.cart_items:
-            reply = QMessageBox.question(self, "Clear Cart", "Clear all items?",
+            reply = QMessageBox.question(self, "Clear Cart", "Clear all items in current transaction?",
                                        QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
             if reply == QMessageBox.StandardButton.Yes:
                 self.cart_items = []
@@ -413,17 +416,23 @@ class ModernPOSTab(QWidget):
     def on_search(self):
         self.load_products()
         
-    def clear_search(self):
-        self.search_input.clear()
-        self.load_products()
-        
     def filter_by_category(self, category):
         self.current_category = category
+        # Update button styles
+        for i in range(self.cat_layout.count()):
+            btn = self.cat_layout.itemAt(i).widget()
+            if isinstance(btn, QPushButton):
+                if btn.text().lower() == category or (category == "all" and "all" in btn.text().lower()):
+                    btn.setProperty("active", "true")
+                else:
+                    btn.setProperty("active", "false")
+                btn.style().unpolish(btn)
+                btn.style().polish(btn)
         self.load_products()
         
     def checkout(self):
         if not self.cart_items:
-            QMessageBox.warning(self, "Error", "Cart is empty!")
+            QMessageBox.warning(self, "Error", "Cannot checkout empty cart!")
             return
             
         total = sum(i["sell_price"] * i["quantity"] for i in self.cart_items)
@@ -434,7 +443,7 @@ class ModernPOSTab(QWidget):
         if dialog.exec() == QDialog.DialogCode.Accepted:
             amount = dialog.get_payment_amount()
             if amount < total:
-                QMessageBox.warning(self, "Error", f"Insufficient! Need Rp {total - amount:,.0f}")
+                QMessageBox.warning(self, "Error", f"Insufficient payment! Need Rp {total - amount:,.0f} more.")
                 return
                 
             items = [{
@@ -453,8 +462,9 @@ class ModernPOSTab(QWidget):
             
             if result["success"]:
                 QMessageBox.information(self, "Success", 
-                    f"Transaction #{result['invoice_number']}\nTotal: Rp {total:,.0f}\nChange: Rp {amount - total:,.0f}")
-                self.clear_cart()
+                    f"Transaction Success!\n\nInvoice: {result['invoice_number']}\nTotal: Rp {total:,.0f}\nChange: Rp {amount - total:,.0f}")
+                self.cart_items = []
+                self.update_cart()
                 self.load_products()
             else:
                 QMessageBox.warning(self, "Error", result["message"])

@@ -1,6 +1,7 @@
 # modules/sales/ui/payment_dialog.py
 from PyQt6.QtWidgets import *
 from PyQt6.QtCore import *
+from PyQt6.QtGui import *
 
 class ModernPaymentDialog(QDialog):
     def __init__(self, total_amount, parent=None):
@@ -10,146 +11,268 @@ class ModernPaymentDialog(QDialog):
         self.setup_ui()
         
     def setup_ui(self):
-        self.setWindowTitle("Payment")
+        self.setWindowTitle("Pembayaran - iPOS")
         self.setModal(True)
-        self.setFixedSize(400, 450)
-        self.setStyleSheet("""
-            QDialog {
-                background-color: #1a1a2e;
+        self.setFixedSize(450, 600)
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        
+        # Main container
+        main_widget = QWidget()
+        main_widget.setStyleSheet("""
+            QWidget {
+                background: #1e1e2e;
+                border-radius: 20px;
             }
-            QLabel {
-                color: #e0e0e0;
-            }
-            QLineEdit {
-                background-color: #0f0f1a;
-                border: 1px solid #2d2d44;
-                border-radius: 8px;
-                padding: 10px;
-                color: #e0e0e0;
-                font-size: 18px;
-            }
-            QLineEdit:focus {
-                border-color: #00b894;
-            }
+        """)
+        layout = QVBoxLayout(main_widget)
+        layout.setContentsMargins(30, 30, 30, 30)
+        layout.setSpacing(20)
+        
+        # Header with close button
+        header_layout = QHBoxLayout()
+        title = QLabel("💳 PEMBAYARAN")
+        title.setStyleSheet("""
+            font-size: 20px;
+            font-weight: bold;
+            color: #00b894;
+            letter-spacing: 1px;
+        """)
+        header_layout.addWidget(title)
+        
+        header_layout.addStretch()
+        
+        close_btn = QPushButton("✕")
+        close_btn.setFixedSize(35, 35)
+        close_btn.setStyleSheet("""
             QPushButton {
-                background-color: #16213e;
+                background: rgba(255, 255, 255, 0.1);
+                color: #ff7675;
                 border: none;
-                border-radius: 8px;
-                padding: 10px;
-                color: #e0e0e0;
+                border-radius: 17px;
+                font-size: 16px;
                 font-weight: bold;
             }
             QPushButton:hover {
-                background-color: #1f2a4e;
-            }
-            QFrame {
-                background-color: #0f0f1a;
-                border-radius: 10px;
+                background: #ff7675;
+                color: white;
             }
         """)
+        close_btn.clicked.connect(self.reject)
+        header_layout.addWidget(close_btn)
         
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(25, 25, 25, 25)
-        layout.setSpacing(15)
+        layout.addLayout(header_layout)
         
-        # Title
-        title = QLabel("💳 Payment")
-        title.setStyleSheet("font-size: 22px; font-weight: bold;")
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title)
-        
-        # Total
+        # Total Card
         total_frame = QFrame()
+        total_frame.setStyleSheet("""
+            QFrame {
+                background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                    stop:0 #25253a, stop:1 #1e1e2e);
+                border-radius: 15px;
+                border: 2px solid #00b894;
+            }
+        """)
+        total_frame.setFixedHeight(130)
         total_layout = QVBoxLayout(total_frame)
-        total_layout.setContentsMargins(15, 12, 15, 12)
+        total_layout.setContentsMargins(20, 20, 20, 20)
         
-        total_label = QLabel("TOTAL")
-        total_label.setStyleSheet("font-size: 12px; color: #6c757d;")
+        total_label = QLabel("TOTAL YANG HARUS DIBAYAR")
+        total_label.setStyleSheet("""
+            font-size: 12px;
+            font-weight: bold;
+            color: #b2bec3;
+            letter-spacing: 1px;
+        """)
         total_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         total_layout.addWidget(total_label)
         
         self.total_value = QLabel(f"Rp {self.total_amount:,.0f}")
-        self.total_value.setStyleSheet("font-size: 32px; font-weight: bold; color: #00b894;")
+        self.total_value.setStyleSheet("""
+            font-size: 42px;
+            font-weight: 800;
+            color: #00b894;
+        """)
         self.total_value.setAlignment(Qt.AlignmentFlag.AlignCenter)
         total_layout.addWidget(self.total_value)
         
         layout.addWidget(total_frame)
         
-        # Payment input
-        input_label = QLabel("Payment Amount")
-        input_label.setStyleSheet("font-size: 13px; font-weight: bold; margin-top: 5px;")
-        layout.addWidget(input_label)
+        # Payment Input
+        input_container = QVBoxLayout()
+        input_container.setSpacing(8)
+        
+        input_label = QLabel("JUMLAH BAYAR (TUNAI)")
+        input_label.setStyleSheet("""
+            font-size: 12px;
+            font-weight: bold;
+            color: #b2bec3;
+            letter-spacing: 1px;
+        """)
+        input_container.addWidget(input_label)
         
         self.payment_input = QLineEdit()
         self.payment_input.setText(f"{self.total_amount:,.0f}")
+        self.payment_input.setStyleSheet("""
+            QLineEdit {
+                background: #2c2c3e;
+                border: 2px solid #00b894;
+                border-radius: 12px;
+                padding: 15px;
+                color: white;
+                font-size: 24px;
+                font-weight: bold;
+                text-align: right;
+            }
+            QLineEdit:focus {
+                border-color: #ffa502;
+            }
+        """)
         self.payment_input.textChanged.connect(self.calculate_change)
-        layout.addWidget(self.payment_input)
+        input_container.addWidget(self.payment_input)
+        layout.addLayout(input_container)
         
-        # Quick buttons
-        quick_layout = QHBoxLayout()
-        for p in [100, 110, 120]:
-            btn = QPushButton(f"{p}%")
-            btn.clicked.connect(lambda _, x=p: self.set_percentage(x))
-            quick_layout.addWidget(btn)
+        # Quick amounts
+        quick_layout = QGridLayout()
+        quick_layout.setSpacing(10)
         
-        exact_btn = QPushButton("Exact")
-        exact_btn.clicked.connect(self.set_exact)
-        quick_layout.addWidget(exact_btn)
+        buttons = [
+            ("Uang Pas", self.set_exact),
+            ("+10rb", lambda: self.add_amount(10000)),
+            ("+20rb", lambda: self.add_amount(20000)),
+            ("+50rb", lambda: self.add_amount(50000)),
+            ("+100rb", lambda: self.add_amount(100000))
+        ]
+        
+        for i, (text, func) in enumerate(buttons):
+            btn = QPushButton(text)
+            btn.setStyleSheet("""
+                QPushButton {
+                    background: #2c2c3e;
+                    color: white;
+                    border: 1px solid #00b894;
+                    border-radius: 10px;
+                    padding: 10px;
+                    font-weight: bold;
+                }
+                QPushButton:hover {
+                    background: #00b894;
+                }
+            """)
+            btn.clicked.connect(func)
+            quick_layout.addWidget(btn, i // 2, i % 2)
+        
         layout.addLayout(quick_layout)
         
-        # Change
+        # Change Display
         change_frame = QFrame()
-        change_layout = QHBoxLayout(change_frame)
-        change_layout.setContentsMargins(15, 10, 15, 10)
+        change_frame.setStyleSheet("""
+            QFrame {
+                background: #25253a;
+                border-radius: 15px;
+            }
+        """)
+        change_frame.setFixedHeight(100)
+        change_layout = QVBoxLayout(change_frame)
+        change_layout.setContentsMargins(20, 15, 20, 15)
         
-        change_label = QLabel("Change")
-        change_label.setStyleSheet("font-weight: bold;")
+        change_label = QLabel("KEMBALIAN")
+        change_label.setStyleSheet("font-weight: bold; color: #b2bec3; font-size: 12px;")
+        change_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         change_layout.addWidget(change_label)
-        change_layout.addStretch()
         
         self.change_value = QLabel("Rp 0")
-        self.change_value.setStyleSheet("font-size: 18px; font-weight: bold; color: #00b894;")
+        self.change_value.setStyleSheet("""
+            font-size: 28px;
+            font-weight: bold;
+            color: #00b894;
+        """)
+        self.change_value.setAlignment(Qt.AlignmentFlag.AlignCenter)
         change_layout.addWidget(self.change_value)
         
         layout.addWidget(change_frame)
         
-        # Buttons
+        # Action Buttons
         btn_layout = QHBoxLayout()
+        btn_layout.setSpacing(15)
         
-        pay_btn = QPushButton("PAY NOW")
-        pay_btn.setStyleSheet("background-color: #00b894; color: white; min-height: 45px;")
+        pay_btn = QPushButton("✓ KONFIRMASI BAYAR")
+        pay_btn.setStyleSheet("""
+            QPushButton {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #00b894, stop:1 #019874);
+                color: white;
+                border: none;
+                border-radius: 12px;
+                font-size: 16px;
+                font-weight: bold;
+                min-height: 55px;
+            }
+            QPushButton:hover {
+                background: qlineargradient(x1:0, y1:0, x2:0, y2:1,
+                    stop:0 #019874, stop:1 #008064);
+            }
+            QPushButton:pressed {
+                padding-top: 2px;
+            }
+        """)
         pay_btn.clicked.connect(self.accept)
         
-        cancel_btn = QPushButton("CANCEL")
-        cancel_btn.setStyleSheet("background-color: #e74c3c; color: white; min-height: 45px;")
+        cancel_btn = QPushButton("✕ BATAL")
+        cancel_btn.setStyleSheet("""
+            QPushButton {
+                background: #2c2c3e;
+                color: #ff7675;
+                border: 1px solid #ff7675;
+                border-radius: 12px;
+                font-size: 14px;
+                font-weight: bold;
+                min-height: 55px;
+            }
+            QPushButton:hover {
+                background: #ff7675;
+                color: white;
+            }
+        """)
         cancel_btn.clicked.connect(self.reject)
         
         btn_layout.addWidget(pay_btn, stretch=2)
         btn_layout.addWidget(cancel_btn, stretch=1)
         layout.addLayout(btn_layout)
         
+        # Main layout
+        main_layout = QVBoxLayout(self)
+        main_layout.addWidget(main_widget)
+        
         self.payment_input.setFocus()
         self.payment_input.selectAll()
         
+    def add_amount(self, amount):
+        try:
+            current = float(self.payment_input.text().replace(",", ""))
+            new_amount = current + amount
+            self.payment_input.setText(f"{new_amount:,.0f}")
+        except:
+            pass
+        
     def calculate_change(self):
         try:
-            payment = float(self.payment_input.text().replace(",", ""))
+            val = self.payment_input.text().replace(",", "")
+            if not val:
+                return
+            payment = float(val)
             change = payment - self.total_amount
             if change >= 0:
                 self.change_value.setText(f"Rp {change:,.0f}")
-                self.change_value.setStyleSheet("font-size: 18px; font-weight: bold; color: #00b894;")
+                self.change_value.setStyleSheet("font-size: 28px; font-weight: bold; color: #00b894;")
                 self.payment_amount = payment
             else:
-                self.change_value.setText(f"Rp {abs(change):,.0f} short")
-                self.change_value.setStyleSheet("font-size: 16px; font-weight: bold; color: #e74c3c;")
+                self.change_value.setText(f"Kurang Rp {abs(change):,.0f}")
+                self.change_value.setStyleSheet("font-size: 24px; font-weight: bold; color: #ff7675;")
                 self.payment_amount = payment
         except:
-            self.change_value.setText("Invalid")
+            self.change_value.setText("Input Salah")
             
-    def set_percentage(self, percent):
-        amount = self.total_amount * percent / 100
-        self.payment_input.setText(f"{amount:,.0f}")
-        
     def set_exact(self):
         self.payment_input.setText(f"{self.total_amount:,.0f}")
         

@@ -157,11 +157,11 @@ class InventoryTab(QWidget):
         dialog.setObjectName("addProductDialog")
         dialog.setWindowTitle("Add Product")
         dialog.setModal(True)
-        dialog.setFixedSize(550, 600)
+        dialog.setFixedSize(700, 700)  # Diperlebar dari 550x600 menjadi 700x700
         
         layout = QVBoxLayout(dialog)
-        layout.setContentsMargins(25, 25, 25, 25)
-        layout.setSpacing(15)
+        layout.setContentsMargins(30, 25, 30, 25)  # Margin kiri-kanan diperlebar
+        layout.setSpacing(20)
         
         # Title
         title = QLabel("➕ Add New Product")
@@ -172,18 +172,25 @@ class InventoryTab(QWidget):
         # Scroll Area
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
+        scroll.setStyleSheet("""
+            QScrollArea {
+                border: none;
+                background: transparent;
+            }
+        """)
         
         scroll_widget = QWidget()
         scroll_form = QFormLayout(scroll_widget)
-        scroll_form.setSpacing(12)  # Kurangi spacing
-        scroll_form.setContentsMargins(5, 10, 5, 10)
+        scroll_form.setSpacing(15)  # Tambah spacing
+        scroll_form.setContentsMargins(10, 10, 20, 10)  # Margin kanan diperlebar
         
-        # Helper function untuk membuat input dengan tinggi seragam
+        # Helper function untuk membuat input dengan lebar penuh
         def create_input(placeholder=""):
             inp = QLineEdit()
             inp.setProperty("dialogInput", "true")
             inp.setPlaceholderText(placeholder)
-            inp.setFixedHeight(28)  # ← TINGGI INPUT
+            inp.setMinimumHeight(35)  # Tinggi minimal
+            inp.setMinimumWidth(300)  # Lebar minimal input
             return inp
         
         # SKU Field
@@ -191,9 +198,10 @@ class InventoryTab(QWidget):
         sku_input.setToolTip("Biarkan kosong untuk generate SKU otomatis")
         scroll_form.addRow("SKU:", sku_input)
         
-        # Hint
+        # Hint SKU
         hint = QLabel("💡 Biarkan SKU kosong untuk generate otomatis (PRD0001, PRD0002...)")
         hint.setProperty("hint", "true")
+        hint.setWordWrap(True)  # Biar hint bisa wrap
         scroll_form.addRow("", hint)
         
         # Name
@@ -224,10 +232,11 @@ class InventoryTab(QWidget):
         min_stock_input.setValidator(QIntValidator(0, 999999))
         scroll_form.addRow("Minimal Stok:", min_stock_input)
         
-        # Unit
+        # Unit - menggunakan QComboBox dengan style yang sama
         unit_input = QComboBox()
         unit_input.setProperty("dialogCombo", "true")
-        unit_input.setFixedHeight(28)  # ← TINGGI COMBOBOX
+        unit_input.setMinimumHeight(35)
+        unit_input.setMinimumWidth(300)
         unit_input.addItems(["pcs", "kg", "gram", "liter", "pack", "box", "sachet", "bottle"])
         scroll_form.addRow("Unit:", unit_input)
         
@@ -240,11 +249,13 @@ class InventoryTab(QWidget):
         
         save_btn = QPushButton("💾 Save Product")
         save_btn.setProperty("saveButton", "true")
-        save_btn.setFixedHeight(28)  # ← TINGGI TOMBOL
+        save_btn.setMinimumHeight(40)
+        save_btn.setMinimumWidth(120)
         
         cancel_btn = QPushButton("✕ Cancel")
         cancel_btn.setProperty("cancelButton", "true")
-        cancel_btn.setFixedHeight(28)  # ← TINGGI TOMBOL
+        cancel_btn.setMinimumHeight(40)
+        cancel_btn.setMinimumWidth(120)
         
         btn_layout.addWidget(save_btn)
         btn_layout.addWidget(cancel_btn)
@@ -294,11 +305,11 @@ class InventoryTab(QWidget):
         dialog.setObjectName("editProductDialog")
         dialog.setWindowTitle(f"Edit Product - {product['name']}")
         dialog.setModal(True)
-        dialog.setFixedSize(500, 450)
+        dialog.setFixedSize(600, 500)  # Diperlebar dari 500x450
         
         layout = QVBoxLayout(dialog)
-        layout.setContentsMargins(25, 25, 25, 25)
-        layout.setSpacing(15)
+        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setSpacing(20)
         
         # Title
         title = QLabel("✏️ Edit Product")
@@ -308,21 +319,23 @@ class InventoryTab(QWidget):
         
         # Form
         form = QFormLayout()
-        form.setSpacing(12)
+        form.setSpacing(15)
         
-        # Helper untuk input dengan tinggi seragam
+        # Helper untuk input dengan lebar penuh
         def create_input(value="", placeholder=""):
             inp = QLineEdit(value)
             inp.setProperty("dialogInput", "true")
             inp.setPlaceholderText(placeholder)
-            inp.setFixedHeight(28)  # ← TINGGI INPUT
+            inp.setMinimumHeight(35)
+            inp.setMinimumWidth(350)  # Lebar minimal input
             return inp
         
         # SKU Field (readonly)
         sku_input = QLineEdit(product.get("sku", ""))
         sku_input.setProperty("readonly", "true")
         sku_input.setReadOnly(True)
-        sku_input.setFixedHeight(28)
+        sku_input.setMinimumHeight(35)
+        sku_input.setMinimumWidth(350)
         form.addRow("SKU:", sku_input)
         
         # Name
@@ -351,11 +364,13 @@ class InventoryTab(QWidget):
         
         save_btn = QPushButton("💾 Update Product")
         save_btn.setProperty("saveButton", "true")
-        save_btn.setFixedHeight(40)  # ← TINGGI TOMBOL
+        save_btn.setMinimumHeight(40)
+        save_btn.setMinimumWidth(120)
         
         cancel_btn = QPushButton("✕ Cancel")
         cancel_btn.setProperty("cancelButton", "true")
-        cancel_btn.setFixedHeight(40)  # ← TINGGI TOMBOL
+        cancel_btn.setMinimumHeight(40)
+        cancel_btn.setMinimumWidth(120)
         
         btn_layout.addWidget(save_btn)
         btn_layout.addWidget(cancel_btn)
@@ -399,11 +414,11 @@ class InventoryTab(QWidget):
         dialog.setObjectName("adjustStockDialog")
         dialog.setWindowTitle(f"Adjust Stock - {product['name']}")
         dialog.setModal(True)
-        dialog.setFixedSize(450, 380)
+        dialog.setFixedSize(550, 450)  # Diperlebar dari 450x380
         
         layout = QVBoxLayout(dialog)
-        layout.setContentsMargins(25, 25, 25, 25)
-        layout.setSpacing(15)
+        layout.setContentsMargins(30, 25, 30, 25)
+        layout.setSpacing(20)
         
         # Title
         title = QLabel("📦 Adjust Stock")
@@ -415,32 +430,36 @@ class InventoryTab(QWidget):
         info_frame = QFrame()
         info_frame.setObjectName("infoFrame")
         info_layout = QVBoxLayout(info_frame)
+        info_layout.setSpacing(10)
         
         product_name = QLabel(f"Product: {product['name']}")
-        product_name.setStyleSheet("font-weight: bold;")
+        product_name.setStyleSheet("font-weight: bold; font-size: 12px;")
         info_layout.addWidget(product_name)
         
         current_stock = QLabel(f"Current Stock: {int(product['stock'])}")
         current_stock.setProperty("stockValue", "true")
+        current_stock.setStyleSheet("color: #2196F3; font-weight: bold;")
         info_layout.addWidget(current_stock)
         
         layout.addWidget(info_frame)
         
         # Form
         form = QFormLayout()
-        form.setSpacing(12)
+        form.setSpacing(15)
         
         new_stock_input = QLineEdit()
         new_stock_input.setProperty("dialogInput", "true")
         new_stock_input.setPlaceholderText("Enter new stock quantity")
         new_stock_input.setValidator(QIntValidator(0, 999999))
-        new_stock_input.setFixedHeight(32)  # ← TINGGI INPUT
+        new_stock_input.setMinimumHeight(35)
+        new_stock_input.setMinimumWidth(350)
         form.addRow("New Stock:", new_stock_input)
         
         note_input = QLineEdit()
         note_input.setProperty("dialogInput", "true")
         note_input.setPlaceholderText("Reason for adjustment (optional)")
-        note_input.setFixedHeight(32)  # ← TINGGI INPUT
+        note_input.setMinimumHeight(35)
+        note_input.setMinimumWidth(350)
         form.addRow("Note:", note_input)
         
         layout.addLayout(form)
@@ -451,11 +470,13 @@ class InventoryTab(QWidget):
         
         save_btn = QPushButton("📦 Adjust Stock")
         save_btn.setProperty("saveButton", "true")
-        save_btn.setFixedHeight(40)  # ← TINGGI TOMBOL
+        save_btn.setMinimumHeight(40)
+        save_btn.setMinimumWidth(120)
         
         cancel_btn = QPushButton("✕ Cancel")
         cancel_btn.setProperty("cancelButton", "true")
-        cancel_btn.setFixedHeight(40)  # ← TINGGI TOMBOL
+        cancel_btn.setMinimumHeight(40)
+        cancel_btn.setMinimumWidth(120)
         
         btn_layout.addWidget(save_btn)
         btn_layout.addWidget(cancel_btn)

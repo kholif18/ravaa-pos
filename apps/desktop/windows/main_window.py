@@ -15,9 +15,9 @@ class MainWindow(QMainWindow):
         self.load_styles()
         
     def load_styles(self):
-        """Load dark theme for main window"""
+        """Load light theme for main window"""
         project_root = Path(__file__).parent.parent.parent.parent
-        style_path = project_root / "resources" / "qss" / "dark_theme.qss"
+        style_path = project_root / "resources" / "qss" / "light_theme.qss"
         
         if style_path.exists():
             with open(style_path, "r") as f:
@@ -54,8 +54,8 @@ class MainWindow(QMainWindow):
         bar.setObjectName("menubar")
         bar.setStyleSheet("""
             QWidget#menubar {
-                background-color: #0f0f1a;
-                border-bottom: 1px solid #2d2d44;
+                background-color: #ffffff;
+                border-bottom: 1px solid #dee2e6;
             }
         """)
         
@@ -63,11 +63,12 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(30, 0, 30, 0)
         
         # Logo
-        logo = QLabel("🏪 Ravaa POS")
+        logo = QLabel("🏪 RAVAA POS")
         logo.setStyleSheet("""
             color: #00b894;
             font-size: 20px;
             font-weight: bold;
+            letter-spacing: 1px;
         """)
         layout.addWidget(logo)
         
@@ -77,7 +78,7 @@ class MainWindow(QMainWindow):
         menus = [
             ("🏠 Dashboard", 0),
             ("🛍️ POS", None, self.open_pos),
-            ("📦 Inventory", 2),      # ← Inventory aktif
+            ("📦 Inventory", 2),
             ("👥 Customers", 3),
             ("📊 Reports", 4),
             ("⚙️ Settings", 5),
@@ -96,13 +97,14 @@ class MainWindow(QMainWindow):
             btn.setStyleSheet("""
                 QPushButton {
                     background-color: transparent;
-                    color: #e0e0e0;
+                    color: #495057;
                     border: none;
                     padding: 10px 20px;
                     font-size: 14px;
                 }
                 QPushButton:hover {
-                    background-color: #1f2a4e;
+                    background-color: #f1f3f5;
+                    color: #00b894;
                     border-radius: 8px;
                 }
             """)
@@ -114,7 +116,8 @@ class MainWindow(QMainWindow):
         user_btn = QPushButton(f"👤 {self.current_user['username']}")
         user_btn.setStyleSheet("""
             QPushButton {
-                background-color: #16213e;
+                background-color: #f1f3f5;
+                color: #2d3436;
                 border-radius: 20px;
                 padding: 8px 20px;
             }
@@ -214,9 +217,9 @@ class MainWindow(QMainWindow):
         card = QFrame()
         card.setStyleSheet(f"""
             QFrame {{
-                background-color: #0f0f1a;
+                background-color: #ffffff;
                 border-radius: 12px;
-                border: 1px solid #2d2d44;
+                border: 1px solid #dee2e6;
             }}
         """)
         card.setFixedHeight(120)
@@ -225,7 +228,7 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(20, 15, 20, 15)
         
         title_label = QLabel(title)
-        title_label.setStyleSheet("color: #a0a0a0; font-size: 13px;")
+        title_label.setStyleSheet("color: #636e72; font-size: 13px;")
         layout.addWidget(title_label)
         
         value_label = QLabel(value)

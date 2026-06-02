@@ -1,74 +1,158 @@
 /* resources/qss/pos_theme.qss */
 
-/* === POS SPECIFIC STYLES === */
+/* === POS LIGHT THEME (iPOS Style) === */
 
 /* Left Panel - Products */
 QWidget#leftPanel {
-    background-color: #1a1a2e;
-    border-right: 1px solid #2d2d44;
+    background-color: #f1f3f5;
+    border-right: 1px solid #dee2e6;
 }
 
-/* Right Panel - Cart */
+/* Right Panel - Cart & Actions */
 QWidget#rightPanel {
-    background-color: #1a1a2e;
+    background-color: #ffffff;
 }
 
 /* Product Cards */
 QPushButton[productCard="true"] {
-    background-color: #0f0f1a;
-    border: 1px solid #2d2d44;
-    border-radius: 10px;
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 12px;
+    padding: 10px;
 }
 
 QPushButton[productCard="true"]:hover {
     border-color: #00b894;
-    background-color: #16213e;
+    background-color: #f8f9fa;
 }
 
-/* Cart Table */
+QPushButton[productCard="true"] QLabel#prodName {
+    font-weight: bold;
+    font-size: 13px;
+    color: #2d3436;
+}
+
+QPushButton[productCard="true"] QLabel#prodPrice {
+    color: #00b894;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+/* Cart Table - iPOS Style */
 QTableWidget#cartTable {
-    background-color: #0f0f1a;
-    border-radius: 10px;
+    background-color: #ffffff;
+    border: none;
 }
 
 QTableWidget#cartTable::item {
-    padding: 10px;
-    border-bottom: 1px solid #2d2d44;
+    padding: 12px 8px;
+    border-bottom: 1px solid #f1f3f5;
+    color: #2d3436;
 }
 
-/* Category Buttons */
-QPushButton[category="true"] {
-    border-radius: 20px;
-    padding: 6px 18px;
-    font-size: 12px;
+QTableWidget#cartTable::item:selected {
+    background-color: #e3faf3;
+    color: #00b894;
+}
+
+/* Totals Area */
+QFrame#totalsFrame {
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+    border-bottom: 1px solid #dee2e6;
+    padding: 15px;
+}
+
+QLabel#totalLabel {
+    font-size: 16px;
     font-weight: bold;
+    color: #495057;
 }
 
-/* Search Frame */
+QLabel#totalAmount {
+    font-size: 36px;
+    font-weight: bold;
+    color: #00b894;
+}
+
+/* Action Grid */
+QWidget#actionGrid {
+    background-color: #ffffff;
+    padding: 10px;
+}
+
+QPushButton[actionBtn="true"] {
+    min-height: 60px;
+    font-weight: bold;
+    font-size: 14px;
+    border-radius: 8px;
+    text-transform: uppercase;
+    border: none;
+}
+
+QPushButton[actionBtn="true"][color="purple"] {
+    background-color: #6c5ce7;
+    color: white;
+}
+
+QPushButton[actionBtn="true"][color="teal"] {
+    background-color: #00b894;
+    color: white;
+}
+
+QPushButton[actionBtn="true"][color="orange"] {
+    background-color: #fab005;
+    color: white;
+}
+
+QPushButton[actionBtn="true"][color="red"] {
+    background-color: #ff7675;
+    color: white;
+}
+
+QPushButton[actionBtn="true"]:hover {
+    opacity: 0.9;
+}
+
+/* Search Bar */
 QFrame#searchFrame {
-    background-color: #0f0f1a;
-    border-radius: 10px;
-    border: 1px solid #2d2d44;
+    background-color: #ffffff;
+    border-radius: 25px;
+    border: 1px solid #ced4da;
 }
 
-/* Total Frame */
-QFrame#totalFrame {
-    background-color: #0f0f1a;
-    border-radius: 10px;
-    border: 1px solid #444;
+QLineEdit#searchInput {
+    background: transparent;
+    border: none;
+    font-size: 14px;
+    padding: 5px;
+    color: #2d3436;
 }
 
-/* Payment Dialog */
-QDialog#paymentDialog {
-    background-color: #1a1a2e;
+/* Category Filter */
+QPushButton[categoryBtn="true"] {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 18px;
+    padding: 8px 18px;
+    font-size: 12px;
+    color: #495057;
 }
 
-QFrame#paymentTotalFrame {
-    background-color: #0f0f1a;
-    border-radius: 10px;
+QPushButton[categoryBtn="true"]:hover {
+    border-color: #00b894;
 }
 
-QFrame#paymentChangeFrame {
-    background-color: #0f0f1a;
-    border-radius: 10px;
+QPushButton[categoryBtn="true"][active="true"] {
+    background-color: #00b894;
+    color: white;
+    border: none;
+}
+
+/* Customer Selector */
+QFrame#customerFrame {
+    background-color: #ffffff;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+    padding: 10px;
 }

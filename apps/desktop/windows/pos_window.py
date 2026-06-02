@@ -8,7 +8,7 @@ from modules.sales.ui.pos_tab import ModernPOSTab
 
 
 class POSWindow(QMainWindow):
-    """Fullscreen POS Window - Dark Theme"""
+    """Fullscreen POS Window - Light Theme"""
     
     def __init__(self, current_user, parent=None):
         super().__init__(parent)
@@ -47,8 +47,8 @@ class POSWindow(QMainWindow):
         bar.setObjectName("topBar")
         bar.setStyleSheet("""
             QWidget#topBar {
-                background-color: #0f0f1a;
-                border-bottom: 1px solid #2d2d44;
+                background-color: #ffffff;
+                border-bottom: 1px solid #dee2e6;
             }
         """)
         
@@ -56,15 +56,19 @@ class POSWindow(QMainWindow):
         layout.setContentsMargins(20, 0, 20, 0)
         
         # Back button
-        back_btn = QPushButton("← Back to Main Menu")
+        back_btn = QPushButton("← Menu Utama")
         back_btn.setProperty("primary", "true")
         back_btn.setStyleSheet("""
             QPushButton {
-                background-color: #6c5ce7;
+                background-color: #00b894;
+                color: white;
                 padding: 8px 20px;
+                border-radius: 18px;
+                border: none;
+                font-weight: bold;
             }
             QPushButton:hover {
-                background-color: #5b4bc4;
+                background-color: #019874;
             }
         """)
         back_btn.clicked.connect(self.back_to_main)
@@ -73,12 +77,26 @@ class POSWindow(QMainWindow):
         layout.addStretch()
         
         # Title
-        title = QLabel("🛍️ POINT OF SALE")
-        title.setProperty("title", "true")
-        title.setStyleSheet("font-size: 18px; letter-spacing: 2px;")
+        title = QLabel("RAVAA POS")
+        title.setStyleSheet("""
+            font-size: 20px; 
+            font-weight: 800; 
+            letter-spacing: 2px;
+            color: #2d3436;
+        """)
         layout.addWidget(title)
         
         layout.addStretch()
+        
+        # Clock and Date
+        self.time_label = QLabel()
+        self.time_label.setStyleSheet("font-size: 15px; font-weight: 600; color: #636e72; margin-right: 20px;")
+        layout.addWidget(self.time_label)
+        
+        timer = QTimer(self)
+        timer.timeout.connect(self.update_time)
+        timer.start(1000)
+        self.update_time()
         
         # User info
         user_frame = QFrame()
@@ -86,11 +104,10 @@ class POSWindow(QMainWindow):
         user_layout.setContentsMargins(0, 0, 0, 0)
         
         user_icon = QLabel("👤")
-        user_icon.setStyleSheet("font-size: 14px;")
         user_layout.addWidget(user_icon)
         
         user_label = QLabel(self.current_user['username'])
-        user_label.setStyleSheet("color: #a0a0a0; font-weight: 500;")
+        user_label.setStyleSheet("color: #2d3436; font-weight: 600;")
         user_layout.addWidget(user_label)
         
         layout.addWidget(user_frame)
@@ -98,59 +115,43 @@ class POSWindow(QMainWindow):
         # Fullscreen toggle
         fs_btn = QPushButton("⛶")
         fs_btn.setFixedSize(36, 36)
-        fs_btn.setToolTip("Toggle Fullscreen (Ctrl+F)")
         fs_btn.setStyleSheet("""
             QPushButton {
                 background-color: transparent;
-                font-size: 16px;
+                border: none;
+                color: #636e72;
+                font-size: 18px;
             }
             QPushButton:hover {
-                background-color: #2d2d44;
+                background-color: #f1f3f5;
                 border-radius: 18px;
             }
         """)
         fs_btn.clicked.connect(self.toggle_fullscreen)
         layout.addWidget(fs_btn)
         
-        # Help button
-        help_btn = QPushButton("?")
-        help_btn.setFixedSize(36, 36)
-        help_btn.setToolTip("Help (F1)")
-        help_btn.setStyleSheet("""
-            QPushButton {
-                background-color: transparent;
-                font-size: 16px;
-                font-weight: bold;
-            }
-            QPushButton:hover {
-                background-color: #2d2d44;
-                border-radius: 18px;
-            }
-        """)
-        help_btn.clicked.connect(self.show_help)
-        layout.addWidget(help_btn)
-        
         return bar
         
     def load_styles(self):
-        """Load QSS styles from resources/qss/"""
-        # Get project root path (4 levels up from this file)
+        """Load light theme QSS"""
         project_root = Path(__file__).parent.parent.parent.parent
         
-        # Load dark theme
-        dark_theme_path = project_root / "resources" / "qss" / "dark_theme.qss"
-        if dark_theme_path.exists():
-            with open(dark_theme_path, "r") as f:
+        # Load light theme
+        light_theme_path = project_root / "resources" / "qss" / "light_theme.qss"
+        if light_theme_path.exists():
+            with open(light_theme_path, "r") as f:
                 self.setStyleSheet(f.read())
-        else:
-            print(f"Warning: Dark theme not found at {dark_theme_path}")
         
-        # Load POS specific theme (optional, will be applied to POS tab)
+        # Load POS specific theme
         pos_theme_path = project_root / "resources" / "qss" / "pos_theme.qss"
         if pos_theme_path.exists():
             with open(pos_theme_path, "r") as f:
                 self.pos_tab.setStyleSheet(f.read())
                 
+    def update_time(self):
+        current_time = QDateTime.currentDateTime().toString("dd MMM yyyy  hh:mm:ss")
+        self.time_label.setText(current_time)
+        
     def back_to_main(self):
         self.close()
         if self.parent_window:
